@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>幼兒注音闖關遊戲</title>
+  <style>
+    :root {
+      --ink: #24313a;
+      --muted: #5f6e75;
+      --paper: #fffaf2;
+      --panel: #ffffff;
+      --sun: #ffd166;
+      --coral: #f07167;
+      --teal: #56b6a5;
+      --sky: #5da9e9;
+      --leaf: #8cc26e;
+      --plum: #8f6ccf;
+      --shadow: 0 18px 42px rgba(36, 49, 58, .16);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(255, 209, 102, .38), transparent 28%),
+        radial-gradient(circle at 82% 18%, rgba(93, 169, 233, .26), transparent 26%),
+        linear-gradient(145deg, #fff7d9 0%, #e6fbf6 48%, #f5f0ff 100%);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1040px, 100%);
+      min-height: min(740px, calc(100vh - 32px));
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+      background: rgba(255, 250, 242, .9);
+      border: 3px solid rgba(255, 255, 255, .78);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px clamp(14px, 3vw, 28px);
+      background: rgba(255, 255, 255, .78);
+      border-bottom: 2px solid rgba(36, 49, 58, .08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-size: clamp(1.08rem, 2.8vw, 1.45rem);
+      font-weight: 900;
+    }
+
+    .brand svg {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pill {
+      min-width: 86px;
+      padding: 8px 10px;
+      border: 2px solid rgba(36, 49, 58, .1);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    main {
+      position: relative;
+      display: grid;
+      min-height: 0;
+    }
+
+    .screen {
+      grid-area: 1 / 1;
+      display: none;
+      min-height: 100%;
+      padding: clamp(18px, 4vw, 38px);
+    }
+
+    .screen.active {
+      display: grid;
+    }
+
+    .start-screen {
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 390px);
+      align-content: center;
+      gap: 28px;
+    }
+
+    .intro {
+      align-self: center;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.25rem, 7vw, 4.7rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 620px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1.06rem, 2.5vw, 1.34rem);
+      line-height: 1.55;
+      font-weight: 800;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .primary,
+    .secondary,
+    .choice {
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 58px;
+      padding: 14px 22px;
+      font-size: 1.1rem;
+    }
+
+    .primary {
+      border: 0;
+      color: #fff;
+      background: linear-gradient(135deg, #f07167, #ffb703);
+      box-shadow: 0 12px 22px rgba(240, 113, 103, .28);
+    }
+
+    .secondary {
+      border: 2px solid rgba(36, 49, 58, .14);
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .primary:hover,
+    .secondary:hover,
+    .choice:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary:active,
+    .secondary:active,
+    .choice:active {
+      transform: translateY(1px);
+    }
+
+    .hero-art {
+      width: 100%;
+      align-self: center;
+      filter: drop-shadow(0 22px 22px rgba(36, 49, 58, .13));
+    }
+
+    .game-screen {
+      grid-template-rows: auto minmax(250px, 1fr) auto;
+      gap: 18px;
+    }
+
+    .topline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 4vw, 2.25rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .message {
+      min-height: 32px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      font-weight: 900;
+    }
+
+    .animal-stage {
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      padding: clamp(14px, 3vw, 24px);
+      border: 3px dashed rgba(36, 49, 58, .14);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .54);
+    }
+
+    .animal-wrap {
+      display: grid;
+      place-items: center;
+      width: min(330px, 72vw);
+      aspect-ratio: 1;
+      animation: pop .28s ease both;
+    }
+
+    .animal-wrap svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 2.4vw, 16px);
+    }
+
+    .choice {
+      min-height: clamp(88px, 18vw, 118px);
+      padding: 10px 8px;
+      border: 4px solid rgba(36, 49, 58, .12);
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 10px 20px rgba(36, 49, 58, .1);
+      font-size: clamp(1.9rem, 6.5vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .choice.correct {
+      background: #e5ffd9;
+      border-color: var(--leaf);
+    }
+
+    .choice.wrong {
+      background: #ffe0de;
+      border-color: var(--coral);
+      animation: shake .28s ease;
+    }
+
+    .level-screen {
+      place-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .badge {
+      width: min(250px, 62vw);
+      aspect-ratio: 1;
+    }
+
+    .level-screen h2 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 4rem);
+    }
+
+    .level-screen p {
+      max-width: 580px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .confetti {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti span {
+      position: absolute;
+      top: -26px;
+      width: 12px;
+      height: 20px;
+      border-radius: 3px;
+      animation: fall 1.2s ease-in forwards;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(420deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 10px;
+      }
+
+      .app {
+        min-height: calc(100vh - 20px);
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats {
+        justify-content: flex-start;
+      }
+
+      .start-screen {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-art {
+        max-width: 280px;
+        justify-self: center;
+      }
+
+      .topline {
+        grid-template-columns: 1fr;
+      }
+
+      .pill {
+        min-width: 74px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .choices {
+        grid-template-columns: 1fr;
+      }
+
+      .choice {
+        min-height: 74px;
+        font-size: 2.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="幼兒注音闖關遊戲">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="12" width="48" height="40" rx="8" fill="#56b6a5"/>
+          <path d="M16 23h32M16 34h20M16 45h28" stroke="#fffaf2" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="48" cy="18" r="10" fill="#ffd166" stroke="#24313a" stroke-width="4"/>
+        </svg>
+        <span>動物注音小學堂</span>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="pill" id="levelText">第 1 關</div>
+        <div class="pill" id="questionText">0 / 5</div>
+        <div class="pill" id="starText">星星 0</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen start-screen active" id="startScreen">
+        <div class="intro">
+          <h1>看動物，找注音</h1>
+          <p class="lead">按下開始後，看畫面中的可愛動物圖案，點選正確的注音答案。每關五題，共三關，答對會自動跳到下一題。</p>
+          <div class="actions">
+            <button class="primary" id="startButton" type="button">開始</button>
+            <button class="secondary" id="resetButton" type="button">從第 1 關開始</button>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 420 420" role="img" aria-label="可愛動物和注音卡片">
+          <circle cx="210" cy="210" r="172" fill="#ffd166"/>
+          <path d="M108 237c10 86 194 86 204 0l11-82c9-76-235-76-226 0z" fill="#fffaf2"/>
+          <circle cx="158" cy="172" r="38" fill="#f07167" stroke="#24313a" stroke-width="8"/>
+          <circle cx="262" cy="172" r="38" fill="#f07167" stroke="#24313a" stroke-width="8"/>
+          <circle cx="165" cy="210" r="18" fill="#24313a"/>
+          <circle cx="255" cy="210" r="18" fill="#24313a"/>
+          <circle cx="158" cy="203" r="6" fill="#fff"/>
+          <circle cx="248" cy="203" r="6" fill="#fff"/>
+          <path d="M178 268c20 20 44 20 64 0" fill="none" stroke="#24313a" stroke-width="13" stroke-linecap="round"/>
+          <rect x="84" y="304" width="252" height="74" rx="8" fill="#5da9e9"/>
+          <text x="210" y="356" text-anchor="middle" font-size="48" font-weight="900" fill="#fff">ㄅ ㄆ ㄇ</text>
+        </svg>
+      </section>
+
+      <section class="screen game-screen" id="gameScreen">
+        <div class="topline">
+          <div>
+            <h2 id="promptTitle">這是什麼動物？</h2>
+            <p class="message" id="message">請選出牠的注音</p>
+          </div>
+          <button class="secondary" id="restartButton" type="button">重新開始</button>
+        </div>
+        <div class="animal-stage" id="animalStage" aria-label="動物題目"></div>
+        <div class="choices" id="choices" aria-label="注音答案選項"></div>
+      </section>
+
+      <section class="screen level-screen" id="levelScreen">
+        <svg class="badge" viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="94" fill="#8cc26e"/>
+          <circle cx="110" cy="110" r="70" fill="#fffaf2"/>
+          <path d="m72 113 25 26 52-62" fill="none" stroke="#24313a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="110" y="184" text-anchor="middle" font-size="30" font-weight="900" fill="#24313a">ㄅㄆㄇ</text>
+        </svg>
+        <h2 id="levelResultTitle">第 1 關完成</h2>
+        <p id="levelResultText">太棒了，準備進入下一關。</p>
+        <button class="primary" id="nextLevelButton" type="button">下一關</button>
+      </section>
+      <div class="confetti" id="confetti"></div>
+    </main>
+  </div>
+
+  <script>
+    const QUESTIONS_PER_LEVEL = 5;
+    const MAX_LEVEL = 3;
+    const confettiColors = ["#f07167", "#56b6a5", "#5da9e9", "#ffd166", "#8cc26e", "#8f6ccf"];
+
+    const levelQuestions = [
+      [
+        { name: "貓", zhuyin: "ㄇㄠ", animal: "cat" },
+        { name: "狗", zhuyin: "ㄍㄡˇ", animal: "dog" },
+        { name: "兔", zhuyin: "ㄊㄨˋ", animal: "rabbit" },
+        { name: "牛", zhuyin: "ㄋㄧㄡˊ", animal: "cow" },
+        { name: "羊", zhuyin: "ㄧㄤˊ", animal: "sheep" }
+      ],
+      [
+        { name: "馬", zhuyin: "ㄇㄚˇ", animal: "horse" },
+        { name: "豬", zhuyin: "ㄓㄨ", animal: "pig" },
+        { name: "雞", zhuyin: "ㄐㄧ", animal: "chicken" },
+        { name: "鴨", zhuyin: "ㄧㄚ", animal: "duck" },
+        { name: "魚", zhuyin: "ㄩˊ", animal: "fish" }
+      ],
+      [
+        { name: "熊", zhuyin: "ㄒㄩㄥˊ", animal: "bear" },
+        { name: "猴", zhuyin: "ㄏㄡˊ", animal: "monkey" },
+        { name: "虎", zhuyin: "ㄏㄨˇ", animal: "tiger" },
+        { name: "鳥", zhuyin: "ㄋㄧㄠˇ", animal: "bird" },
+        { name: "象", zhuyin: "ㄒㄧㄤˋ", animal: "elephant" }
+      ]
+    ];
+
+    const distractors = [
+      "ㄅㄚ", "ㄆㄧㄥˊ", "ㄇㄧˇ", "ㄈㄟ", "ㄉㄚˋ",
+      "ㄊㄧㄢ", "ㄋㄢˊ", "ㄌㄨˋ", "ㄍㄨㄚ", "ㄎㄜˇ",
+      "ㄐㄩˊ", "ㄑㄧˋ", "ㄕㄨ", "ㄗㄠˇ", "ㄩㄝˋ"
+    ];
+
+    const state = {
+      level: 1,
+      question: 0,
+      score: 0,
+      current: null,
+      locked: false
+    };
+
+    const screens = {
+      start: document.getElementById("startScreen"),
+      game: document.getElementById("gameScreen"),
+      level: document.getElementById("levelScreen")
+    };
+
+    const levelText = document.getElementById("levelText");
+    const questionText = document.getElementById("questionText");
+    const starText = document.getElementById("starText");
+    const promptTitle = document.getElementById("promptTitle");
+    const message = document.getElementById("message");
+    const animalStage = document.getElementById("animalStage");
+    const choices = document.getElementById("choices");
+    const levelResultTitle = document.getElementById("levelResultTitle");
+    const levelResultText = document.getElementById("levelResultText");
+    const nextLevelButton = document.getElementById("nextLevelButton");
+    const confetti = document.getElementById("confetti");
+
+    document.getElementById("startButton").addEventListener("click", startGame);
+    document.getElementById("resetButton").addEventListener("click", startGame);
+    document.getElementById("restartButton").addEventListener("click", startGame);
+    nextLevelButton.addEventListener("click", () => {
+      if (state.level >= MAX_LEVEL) {
+        startGame();
+        return;
+      }
+
+      state.level += 1;
+      state.question = 0;
+      showScreen("game");
+      nextQuestion();
+    });
+
+    function startGame() {
+      state.level = 1;
+      state.question = 0;
+      state.score = 0;
+      showScreen("game");
+      updateStats();
+      nextQuestion();
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach((screen) => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function updateStats() {
+      levelText.textContent = `第 ${state.level} 關`;
+      questionText.textContent = `${Math.min(state.question, QUESTIONS_PER_LEVEL)} / ${QUESTIONS_PER_LEVEL}`;
+      starText.textContent = `星星 ${state.score}`;
+    }
+
+    function nextQuestion() {
+      state.locked = false;
+      state.question += 1;
+
+      if (state.question > QUESTIONS_PER_LEVEL) {
+        completeLevel();
+        return;
+      }
+
+      state.current = levelQuestions[state.level - 1][state.question - 1];
+      promptTitle.textContent = `這是什麼動物？`;
+      message.textContent = "請選出牠的注音";
+      animalStage.innerHTML = `<div class="animal-wrap" aria-label="${state.current.name}">${animalSvg(state.current.animal)}</div>`;
+      choices.innerHTML = "";
+
+      makeChoices(state.current.zhuyin).forEach((zhuyin) => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.type = "button";
+        button.textContent = zhuyin;
+        button.setAttribute("aria-label", zhuyin);
+        button.addEventListener("click", () => chooseAnswer(button, zhuyin));
+        choices.appendChild(button);
+      });
+
+      updateStats();
+    }
+
+    function chooseAnswer(button, zhuyin) {
+      if (state.locked) return;
+
+      if (zhuyin === state.current.zhuyin) {
+        state.locked = true;
+        state.score += 1;
+        button.classList.add("correct");
+        message.textContent = `答對了！${state.current.name} 是 ${state.current.zhuyin}`;
+        burstConfetti();
+        updateStats();
+        window.setTimeout(nextQuestion, 950);
+      } else {
+        button.classList.add("wrong");
+        message.textContent = "再看一次，選正確的注音";
+        window.setTimeout(() => button.classList.remove("wrong"), 420);
+      }
+    }
+
+    function completeLevel() {
+      showScreen("level");
+      burstConfetti();
+      levelResultTitle.textContent = `第 ${state.level} 關完成`;
+
+      if (state.level >= MAX_LEVEL) {
+        levelResultText.textContent = "三關都完成了！按下按鈕可以再玩一次。";
+        nextLevelButton.textContent = "再玩一次";
+      } else {
+        levelResultText.textContent = "五題完成了，準備自動進入下一關。";
+        nextLevelButton.textContent = "下一關";
+        window.setTimeout(() => {
+          if (screens.level.classList.contains("active")) {
+            nextLevelButton.click();
+          }
+        }, 1600);
+      }
+    }
+
+    function makeChoices(answer) {
+      const allAnswers = levelQuestions.flat().map((item) => item.zhuyin);
+      const pool = allAnswers.concat(distractors).filter((item) => item !== answer);
+      const set = new Set([answer]);
+
+      while (set.size < 3) {
+        set.add(pool[randomInt(0, pool.length - 1)]);
+      }
+
+      return Array.from(set).sort(() => Math.random() - .5);
+    }
+
+    function burstConfetti() {
+      confetti.innerHTML = "";
+      for (let index = 0; index < 26; index += 1) {
+        const piece = document.createElement("span");
+        piece.style.left = `${randomInt(4, 96)}%`;
+        piece.style.background = confettiColors[index % confettiColors.length];
+        piece.style.animationDelay = `${randomInt(0, 300)}ms`;
+        piece.style.transform = `rotate(${randomInt(0, 180)}deg)`;
+        confetti.appendChild(piece);
+      }
+
+      window.setTimeout(() => {
+        confetti.innerHTML = "";
+      }, 1700);
+    }
+
+    function animalSvg(type) {
+      const map = {
+        cat: face("#f4a261", '<path d="M76 80 42 34l-12 54M164 80l34-46 12 54" fill="#f4a261" stroke="#24313a" stroke-width="8" stroke-linejoin="round"/><circle cx="92" cy="118" r="12" fill="#24313a"/><circle cx="148" cy="118" r="12" fill="#24313a"/><path d="M120 132v12M95 154c15 12 35 12 50 0M67 140H28M70 158H34M173 140h39M170 158h36" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        dog: face("#d99a5f", '<ellipse cx="60" cy="112" rx="28" ry="50" fill="#8d5a32" stroke="#24313a" stroke-width="8"/><ellipse cx="180" cy="112" rx="28" ry="50" fill="#8d5a32" stroke="#24313a" stroke-width="8"/><circle cx="92" cy="112" r="11" fill="#24313a"/><circle cx="148" cy="112" r="11" fill="#24313a"/><path d="M120 130c-16 0-25 12-14 22 7 6 21 6 28 0 11-10 2-22-14-22z" fill="#24313a"/><path d="M98 163c14 11 30 11 44 0" fill="none" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        rabbit: face("#f7f3ea", '<ellipse cx="82" cy="42" rx="23" ry="62" fill="#f7f3ea" stroke="#24313a" stroke-width="8"/><ellipse cx="158" cy="42" rx="23" ry="62" fill="#f7f3ea" stroke="#24313a" stroke-width="8"/><ellipse cx="82" cy="45" rx="10" ry="42" fill="#f8b4c6"/><ellipse cx="158" cy="45" rx="10" ry="42" fill="#f8b4c6"/><circle cx="94" cy="118" r="11" fill="#24313a"/><circle cx="146" cy="118" r="11" fill="#24313a"/><path d="M120 134v16M98 158c14 12 30 12 44 0" fill="none" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        cow: face("#fffaf2", '<path d="M48 88c-18-34-8-60 20-67 10 29 3 51-20 67zM192 88c18-34 8-60-20-67-10 29-3 51 20 67z" fill="#ffd166" stroke="#24313a" stroke-width="8" stroke-linejoin="round"/><path d="M71 82c16-28 46-20 50 5-26 4-41 2-50-5z" fill="#24313a"/><path d="M158 92c14-25 35-11 36 11-19 2-29-1-36-11z" fill="#24313a"/><circle cx="92" cy="120" r="10" fill="#24313a"/><circle cx="148" cy="120" r="10" fill="#24313a"/><ellipse cx="120" cy="156" rx="42" ry="25" fill="#f8b4c6" stroke="#24313a" stroke-width="7"/><circle cx="105" cy="156" r="5" fill="#24313a"/><circle cx="135" cy="156" r="5" fill="#24313a"/>'),
+        sheep: face("#fffaf2", '<g fill="#fff" stroke="#24313a" stroke-width="7"><circle cx="68" cy="82" r="24"/><circle cx="95" cy="61" r="25"/><circle cx="126" cy="58" r="26"/><circle cx="154" cy="72" r="24"/><circle cx="177" cy="96" r="22"/></g><circle cx="94" cy="124" r="10" fill="#24313a"/><circle cx="146" cy="124" r="10" fill="#24313a"/><path d="M101 158c13 10 25 10 38 0" fill="none" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        horse: face("#a86b3d", '<path d="M74 65c35-38 85-37 111 5-20 6-39 5-57-5-10 19-27 30-54 34z" fill="#5b3a29" stroke="#24313a" stroke-width="8" stroke-linejoin="round"/><circle cx="93" cy="122" r="10" fill="#24313a"/><circle cx="147" cy="122" r="10" fill="#24313a"/><ellipse cx="120" cy="158" rx="38" ry="25" fill="#d99a5f" stroke="#24313a" stroke-width="7"/><path d="M105 157h.1M135 157h.1" stroke="#24313a" stroke-width="9" stroke-linecap="round"/>'),
+        pig: face("#f8a7b8", '<circle cx="92" cy="112" r="10" fill="#24313a"/><circle cx="148" cy="112" r="10" fill="#24313a"/><ellipse cx="120" cy="143" rx="42" ry="28" fill="#f0719b" stroke="#24313a" stroke-width="7"/><circle cx="106" cy="143" r="5" fill="#24313a"/><circle cx="134" cy="143" r="5" fill="#24313a"/><path d="M58 77 34 48M182 77l24-29" stroke="#24313a" stroke-width="8" stroke-linecap="round"/>'),
+        chicken: birdLike("#fffaf2", "#f07167", "#ffd166"),
+        duck: birdLike("#ffd166", "#56b6a5", "#f07167"),
+        fish: '<svg viewBox="0 0 240 240" aria-hidden="true"><path d="M46 120c35-55 99-62 145 0-46 62-110 55-145 0z" fill="#5da9e9" stroke="#24313a" stroke-width="8" stroke-linejoin="round"/><path d="M190 120 224 80v80z" fill="#56b6a5" stroke="#24313a" stroke-width="8" stroke-linejoin="round"/><circle cx="92" cy="108" r="10" fill="#24313a"/><path d="M118 84c18 22 18 50 0 72" fill="none" stroke="#fffaf2" stroke-width="8" stroke-linecap="round"/></svg>',
+        bear: face("#8d5a32", '<circle cx="68" cy="75" r="28" fill="#8d5a32" stroke="#24313a" stroke-width="8"/><circle cx="172" cy="75" r="28" fill="#8d5a32" stroke="#24313a" stroke-width="8"/><circle cx="92" cy="118" r="10" fill="#24313a"/><circle cx="148" cy="118" r="10" fill="#24313a"/><ellipse cx="120" cy="150" rx="37" ry="28" fill="#d99a5f" stroke="#24313a" stroke-width="7"/><path d="M120 142v13M102 163c13 9 23 9 36 0" fill="none" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        monkey: face("#9a623a", '<circle cx="62" cy="118" r="30" fill="#d99a5f" stroke="#24313a" stroke-width="8"/><circle cx="178" cy="118" r="30" fill="#d99a5f" stroke="#24313a" stroke-width="8"/><ellipse cx="120" cy="136" rx="62" ry="48" fill="#f2c49b" stroke="#24313a" stroke-width="7"/><circle cx="94" cy="114" r="10" fill="#24313a"/><circle cx="146" cy="114" r="10" fill="#24313a"/><path d="M100 156c13 10 27 10 40 0" fill="none" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        tiger: face("#f4a261", '<path d="M70 78 39 40M170 78l31-38" stroke="#24313a" stroke-width="8" stroke-linecap="round"/><path d="M100 68 88 92M120 64v26M140 68l12 24M71 121H46M169 121h25" stroke="#24313a" stroke-width="7" stroke-linecap="round"/><circle cx="92" cy="118" r="10" fill="#24313a"/><circle cx="148" cy="118" r="10" fill="#24313a"/><path d="M120 134v14M99 158c14 12 28 12 42 0" fill="none" stroke="#24313a" stroke-width="7" stroke-linecap="round"/>'),
+        bird: birdLike("#8f6ccf", "#ffd166", "#f07167"),
+        elephant: '<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="112" r="72" fill="#9bb7c9" stroke="#24313a" stroke-width="8"/><circle cx="56" cy="118" r="48" fill="#9bb7c9" stroke="#24313a" stroke-width="8"/><circle cx="184" cy="118" r="48" fill="#9bb7c9" stroke="#24313a" stroke-width="8"/><circle cx="94" cy="104" r="10" fill="#24313a"/><circle cx="146" cy="104" r="10" fill="#24313a"/><path d="M120 128c-10 23-3 48 20 58" fill="none" stroke="#24313a" stroke-width="16" stroke-linecap="round"/><path d="M78 149c-10 18-23 26-39 25M162 149c10 18 23 26 39 25" fill="none" stroke="#fffaf2" stroke-width="8" stroke-linecap="round"/></svg>'
+      };
+
+      return map[type];
+    }
+
+    function face(color, details) {
+      return `<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="124" r="78" fill="${color}" stroke="#24313a" stroke-width="8"/>${details}</svg>`;
+    }
+
+    function birdLike(body, wing, beak) {
+      return `<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="122" cy="116" r="72" fill="${body}" stroke="#24313a" stroke-width="8"/><path d="M72 135c25 8 45-1 61-25-1 37-23 61-61 62z" fill="${wing}" stroke="#24313a" stroke-width="7" stroke-linejoin="round"/><circle cx="146" cy="98" r="10" fill="#24313a"/><path d="M172 112 218 94l-20 33z" fill="${beak}" stroke="#24313a" stroke-width="7" stroke-linejoin="round"/><path d="M101 188v28M139 188v28" stroke="#24313a" stroke-width="8" stroke-linecap="round"/></svg>`;
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    updateStats();
+  </script>
+</body>
+</html>
